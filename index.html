@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Groupie Tracker</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; }
+        h1 { text-align: center; }
+        .grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+        .card { background: white; border-radius: 10px; padding: 15px; width: 280px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .card img { width: 100%; border-radius: 8px; }
+        .card h2 { margin: 10px 0 5px; font-size: 20px; }
+        ul { padding-left: 18px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h1>Groupie Tracker</h1>
+    <div class="grid">
+        {{range .}}
+        <div class="card">
+            <img src="{{.Image}}" alt="{{.Name}}">
+            <h2>{{.Name}}</h2>
+            <p><strong>Year of foundation or creation:</strong> {{.CreationDate}}</p>
+            <p><strong>The first album:</strong> {{.FirstAlbum}}</p>
+            
+            <p><strong>Members:</strong></p>
+            <ul>
+                {{range .Members}}
+                <li>{{.}}</li>
+                {{end}}
+            </ul>
+
+            <p><strong>Concerts:</strong></p>
+            <ul>
+                {{range $city, $dates := .DatesLocations}}
+                <li><b>{{$city}}:</b> {{range $dates}}{{.}} {{end}}</li>
+                {{end}}
+            </ul>
+        </div>
+        {{end}}
+    </div>
+</body>
+</html>
