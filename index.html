@@ -1,43 +1,96 @@
+
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Groupie Tracker</title>
+
     <style>
-        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; }
-        h1 { text-align: center; }
-        .grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
-        .card { background: white; border-radius: 10px; padding: 15px; width: 280px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-        .card img { width: 100%; border-radius: 8px; }
-        .card h2 { margin: 10px 0 5px; font-size: 20px; }
-        ul { padding-left: 18px; font-size: 14px; }
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: white;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 40px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .card {
+            background: #222;
+            border-radius: 12px;
+            overflow: hidden;
+            text-decoration: none;
+            color: white;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-7px);
+            background: #333;
+        }
+
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .card h2 {
+            text-align: center;
+            padding: 10px;
+            font-size: 19px;
+        }
     </style>
 </head>
-<body>
-    <h1>Groupie Tracker</h1>
-    <div class="grid">
-        {{range .}}
-        <div class="card">
-            <img src="{{.Image}}" alt="{{.Name}}">
-            <h2>{{.Name}}</h2>
-            <p><strong>Year of foundation or creation:</strong> {{.CreationDate}}</p>
-            <p><strong>The first album:</strong> {{.FirstAlbum}}</p>
-            
-            <p><strong>Members:</strong></p>
-            <ul>
-                {{range .Members}}
-                <li>{{.}}</li>
-                {{end}}
-            </ul>
 
-            <p><strong>Concerts:</strong></p>
-            <ul>
-                {{range $city, $dates := .DatesLocations}}
-                <li><b>{{$city}}:</b> {{range $dates}}{{.}} {{end}}</li>
-                {{end}}
-            </ul>
-        </div>
+<body>
+
+    <h1>GROUPIE TRACKER</h1>
+
+    <p class="subtitle">
+        Discover your favourite artists
+    </p>
+
+    <div class="grid">
+
+        {{range .}}
+
+        <a class="card" href="/artist?id={{.ID}}">
+
+            <img src="{{.Image}}" alt="{{.Name}}">
+
+            <h2>{{.Name}}</h2>
+
+        </a>
+
         {{end}}
+
     </div>
+
 </body>
 </html>

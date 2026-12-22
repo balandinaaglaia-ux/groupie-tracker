@@ -1,106 +1,196 @@
+
 package main
 
 import (
- "encoding/json"
- "fmt"
- "html/template"
- "net/http"
+	"encoding/json"
+	"fmt"
+	"html/template"
+	"net/http"
+	"strconv"
+	"time"
+    "strings"
 )
 
-// 1.describing data structure that comes from the API
+// Artist information from the API
 type Artist struct {
- ID           int                 `json:"id"`
- Image        string              `json:"image"`
- Name         string              `json:"name"`
- Members      []string            `json:"members"`
- CreationDate int                 `json:"creationDate"`
- FirstAlbum   string              `json:"firstAlbum"`
- DatesLocations map[string][]string // here we will add concerts from the 2nd endpoint
+	ID             int                 `json:"id"`
+	Image          string              `json:"image"`
+	Name           string              `json:"name"`
+	Members        []string            `json:"members"`
+	CreationDate   int                 `json:"creationDate"`
+	FirstAlbum     string              `json:"firstAlbum"`
+	DatesLocations map[string][]string `json:"datesLocations"`
 }
-// Structure endpoint for the relation of the cities and dateslation
+
+// Relation information
 type RelationResponse struct {
- Index []struct {
-  ID             int                 `json:"id"`
-  DatesLocations map[string][]string `json:"datesLocations"`
- } `json:"index"`
+	Index []struct {
+		ID             int                 `json:"id"`
+		DatesLocations map[string][]string `json:"datesLocations"`
+	} `json:"index"`
 }
-var artists []Artist // variable where all the downloaded groups are stored
+
+var artists []Artist
+
+var client = &http.Client{
+	Timeout: 10 * time.Second,
+}
+
 func main() {
- // downloading data from the api once when we start the rogram
- err := loadData()
- if err != nil {
-  fmt.Println("Downloading data with the API ERRRROOORRRR:", err)
-  return
- }
- fmt.Println("Data is downloaded successfully! The overall number of the concerts:", len(artists))
 
- // main page adress
- http.HandleFunc("/", homeHandler)
+	// Download API data
+	err := loadData()
+	if err != nil {
+		fmt.Println("Error downloading data:", err)
+		return
+	}
 
- fmt.Println("Server is at port: http://localhost:8080")
- err = http.ListenAndServe(":8080", nil)
- if err != nil {
-  fmt.Println("Server error", err)
- }
+	fmt.Println("Data downloaded successfully!")
+	fmt.Println("Number of artists:", len(artists))
+
+	// Routes
+	http.HandleFunc("/", homeHandler)
+	http.HandleFunc("/artist", artistHandler)
+
+	// Start server
+	fmt.Println("Server is running at http://localhost:8080")
+
+	err = http.ListenAndServe(":8080", nil)
+	if err != nil {
+		fmt.Println("Server error:", err)
+	}
 }
 
-// the func below downloads info and then unites it
+// Download and combine API information
 func loadData() error {
- // downloading the list of the groups
- resp, err := http.Get("https://groupietrackers.herokuapp.com/api/artists")
- if err != nil {
-  return err
- }
- defer resp.Body.Close()
 
- err = json.NewDecoder(resp.Body).Decode(&artists)
- if err != nil {
-  return err
- }
+	// Download artists
+	resp, err := client.Get("https://groupietrackers.01edu.ai/api/artists")
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
 
- // doenloading dates and concert cities
- relResp, err := http.Get("https://groupietrackers.herokuapp.com/api/relation")
- if err != nil {
-  return err
- }
- defer relResp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("artists API returned status: %d", resp.StatusCode)
+	}
 
- var relations RelationResponse
- err = json.NewDecoder(relResp.Body).Decode(&relations)
- if err != nil {
-  return err
- }
+	err = json.NewDecoder(resp.Body).Decode(&artists)
+	if err != nil {
+		return err
+	}
 
- // addind concerts to each group one by one
- for i := range artists {
-  if i < len(relations.Index) {
-   artists[i].DatesLocations = relations.Index[i].DatesLocations
-  }
- }
+	// Download relations
+	relResp, err := client.Get("https://groupietrackers.01edu.ai/api/relation")
+	if err != nil {
+		return err
+	}
+	defer relResp.Body.Close()
 
- return nil
+	if relResp.StatusCode != http.StatusOK {
+		return fmt.Errorf("relation API returned status: %d", relResp.StatusCode)
+	}
+
+	var relations RelationResponse
+
+	err = json.NewDecoder(relResp.Body).Decode(&relations)
+	if err != nil {
+		return err
+	}
+
+	// Match relations with artists using IDs
+	relationMap := make(map[int]map[string][]string)
+
+	for _, relation := range relations.Index {
+		relationMap[relation.ID] = relation.DatesLocations
+	}
+
+	for i := range artists {
+		artists[i].DatesLocations = relationMap[artists[i].ID]
+	}
+
+	return nil
 }
 
-// main page errors
+// Main page - artist gallery
 func homeHandler(w http.ResponseWriter, r *http.Request) {
- // handling wrong adress
- if r.URL.Path != "/" {
-  http.Error(w, "404 - Page not found", http.StatusNotFound)
-  return
- }
 
- // allowing only get requests
- if r.Method != http.MethodGet {
-  http.Error(w, "405 - Method not allowed", http.StatusMethodNotAllowed)
-  return
- }
+	if r.URL.Path != "/" {
+		http.Error(w, "Page not found", http.StatusNotFound)
+		return
+	}
 
- // downloading html template and giving it the list of the artists
- tmpl, err := template.ParseFiles("index.html")
- if err != nil {
-  http.Error(w, "500 - Template execution error", http.StatusInternalServerError)
-  return
- }
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
- tmpl.Execute(w, artists)
+	tmpl, err := template.ParseFiles("index.html")
+	if err != nil {
+		http.Error(w, "Template loading error", http.StatusInternalServerError)
+		return
+	}
+
+	err = tmpl.Execute(w, artists)
+	if err != nil {
+		fmt.Println("Template execution error:", err)
+	}
+}
+
+func formatLocation(location string) string {
+    location = strings.ReplaceAll(location, "_", " ")
+    location = strings.ReplaceAll(location, "-", ", ")
+
+    return strings.Title(location)
+}
+
+// Individual artist page
+func artistHandler(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Get artist ID from URL
+	idString := r.URL.Query().Get("id")
+
+	id, err := strconv.Atoi(idString)
+	if err != nil {
+		http.Error(w, "Invalid artist ID", http.StatusBadRequest)
+		return
+	}
+
+	// Find artist
+	var selectedArtist *Artist
+
+	for i := range artists {
+		if artists[i].ID == id {
+			selectedArtist = &artists[i]
+			break
+		}
+	}
+
+	// Artist not found
+	if selectedArtist == nil {
+		http.Error(w, "Artist not found", http.StatusNotFound)
+		return
+	}
+
+	// Load artist template
+	funcMap := template.FuncMap{
+    "replaceLocation": formatLocation,
+}
+
+tmpl, err := template.New("artist.html").Funcs(funcMap).ParseFiles("artist.html")
+	if err != nil {
+		http.Error(w, "Template loading error", http.StatusInternalServerError)
+		return
+	}
+
+	// Display artist information
+	err = tmpl.Execute(w, selectedArtist)
+	if err != nil {
+		fmt.Println("Template execution error:", err)
+	}
 }
