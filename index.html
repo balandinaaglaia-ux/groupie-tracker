@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,7 @@
     <title>Groupie Tracker</title>
 
     <style>
+
         * {
             box-sizing: border-box;
         }
@@ -31,6 +32,65 @@
             color: #aaa;
             margin-bottom: 40px;
         }
+
+        /* FILTER SECTION */
+
+        .filters {
+            max-width: 1200px;
+            margin: 0 auto 35px;
+            padding: 20px;
+            background: #222;
+            border-radius: 12px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #333;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .filter-buttons input,
+        .filter-buttons select {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #333;
+            color: white;
+            font-size: 14px;
+        }
+
+        input::placeholder {
+            color: #aaa;
+        }
+
+        .reset-btn {
+            padding: 12px 20px;
+            background: #b33;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .reset-btn:hover {
+            background: #d44;
+        }
+
+        /* ARTIST GRID */
 
         .grid {
             display: grid;
@@ -65,24 +125,151 @@
             padding: 10px;
             font-size: 19px;
         }
+
+        /* NO RESULTS */
+
+        .no-results {
+            text-align: center;
+            color: #aaa;
+            display: none;
+            margin-top: 30px;
+            font-size: 18px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .filter-buttons {
+                flex-direction: column;
+            }
+
+            .filter-buttons input,
+            .filter-buttons select,
+            .reset-btn {
+                width: 100%;
+            }
+
+        }
+
     </style>
+
 </head>
 
 <body>
 
     <h1>GROUPIE TRACKER</h1>
 
-    <p class="subtitle">
-        Discover your favourite artists
+
+
+    <!-- SEARCH AND FILTERS -->
+
+    <div class="filters">
+
+        <!-- Search artist by name -->
+
+        <input
+            type="text"
+            id="search"
+            class="search-bar"
+            placeholder="Search for an artist..."
+        >
+
+        <div class="filter-buttons">
+
+            <!-- Foundation year -->
+
+            <input
+                type="number"
+                id="creation"
+                placeholder="Year of foundation"
+                min="1900"
+                max="2100"
+            >
+
+            <!-- First album -->
+
+            <input
+                type="text"
+                id="album"
+                placeholder="First album (e.g. 1995)"
+            >
+
+            <!-- Number of members -->
+
+            <select id="members">
+
+                <option value="">Number of members</option>
+
+                <option value="1">1 member</option>
+                <option value="2">2 members</option>
+                <option value="3">3 members</option>
+                <option value="4">4 members</option>
+                <option value="5">5 members</option>
+                <option value="6">6 members</option>
+                <option value="7">7 members</option>
+                <option value="8">8 members</option>
+
+            </select>
+
+            <!-- Concert location -->
+
+            <input
+                type="text"
+                id="location"
+                placeholder="Concert city or country"
+            >
+
+            <!-- Reset -->
+
+            <button
+                class="reset-btn"
+                onclick="resetFilters()"
+            >
+                Reset filters
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- NO RESULTS MESSAGE -->
+
+    <p id="noResults" class="no-results">
+        No artists found.
     </p>
 
-    <div class="grid">
+
+    <!-- ARTIST GALLERY -->
+
+    <div class="grid" id="artistGrid">
 
         {{range .}}
 
-        <a class="card" href="/artist?id={{.ID}}">
+        <a
+            class="card"
+            href="/artist?id={{.ID}}"
 
-            <img src="{{.Image}}" alt="{{.Name}}">
+            data-name="{{.Name}}"
+            data-creation="{{.CreationDate}}"
+            data-album="{{.FirstAlbum}}"
+            data-members="{{len .Members}}"
+            data-locations="{{range $city, $dates := .DatesLocations}}{{$city}} {{end}}"
+        >
+
+            <img
+                src="{{.Image}}"
+                alt="{{.Name}}"
+            >
 
             <h2>{{.Name}}</h2>
 
@@ -92,5 +279,156 @@
 
     </div>
 
+
+    <!-- JAVASCRIPT FILTERING -->
+
+    <script>
+
+        const search = document.getElementById("search");
+
+        const creation = document.getElementById("creation");
+
+        const album = document.getElementById("album");
+
+        const members = document.getElementById("members");
+
+        const locationFilter = document.getElementById("location");
+
+        const cards = document.querySelectorAll(".card");
+
+        const noResults = document.getElementById("noResults");
+
+
+        // Filter artists
+
+        function filterArtists() {
+
+            const searchValue = search.value.toLowerCase().trim();
+
+            const creationValue = creation.value.trim();
+
+            const albumValue = album.value.toLowerCase().trim();
+
+            const membersValue = members.value;
+
+            const locationValue = locationFilter.value.toLowerCase().trim();
+
+            let visibleCount = 0;
+
+
+            cards.forEach(card => {
+
+                const name = card.dataset.name.toLowerCase();
+
+                const artistCreation = card.dataset.creation;
+
+                const artistAlbum = card.dataset.album.toLowerCase();
+
+                const artistMembers = card.dataset.members;
+
+                const artistLocations = card.dataset.locations.toLowerCase();
+
+
+                // Search by artist name
+
+                const matchesName =
+                    name.includes(searchValue);
+
+
+                // Search by foundation year
+
+                const matchesCreation =
+                    !creationValue ||
+                    artistCreation === creationValue;
+
+
+                // Search by first album
+
+                const matchesAlbum =
+                    !albumValue ||
+                    artistAlbum.includes(albumValue);
+
+
+                // Search by number of members
+
+                const matchesMembers =
+                    !membersValue ||
+                    artistMembers === membersValue;
+
+
+                // Search by concert location
+
+                const matchesLocation =
+                    !locationValue ||
+                    artistLocations.includes(locationValue);
+
+
+                // All filters must match
+
+                const matches =
+                    matchesName &&
+                    matchesCreation &&
+                    matchesAlbum &&
+                    matchesMembers &&
+                    matchesLocation;
+
+
+                if (matches) {
+
+                    card.style.display = "";
+
+                    visibleCount++;
+
+                } else {
+
+                    card.style.display = "none";
+
+                }
+
+            });
+
+
+            // Display message if no artists match
+
+            noResults.style.display =
+                visibleCount === 0 ? "block" : "none";
+
+        }
+
+
+        // Listen for changes
+
+        search.addEventListener("input", filterArtists);
+
+        creation.addEventListener("input", filterArtists);
+
+        album.addEventListener("input", filterArtists);
+
+        members.addEventListener("change", filterArtists);
+
+        locationFilter.addEventListener("input", filterArtists);
+
+
+        // Reset all filters
+
+        function resetFilters() {
+
+            search.value = "";
+
+            creation.value = "";
+
+            album.value = "";
+
+            members.value = "";
+
+            locationFilter.value = "";
+
+            filterArtists();
+
+        }
+
+    </script>
+
 </body>
+
 </html>

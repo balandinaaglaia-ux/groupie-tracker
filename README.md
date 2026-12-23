@@ -1,5 +1,5 @@
 <<<<<<< HEAD
-groupie tracker lol
+README
 =======
 Groupie Tracker
 Description
