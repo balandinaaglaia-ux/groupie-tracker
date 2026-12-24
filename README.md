@@ -1,5 +1,3 @@
-README
-
 Description
 
 Groupie Tracker is a web application built with Go, HTML and CSS. It uses an API to retrieve information about music artists and bands and displays it in a user-friendly website.
