@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,6 +9,10 @@
     <title>Groupie Tracker</title>
 
     <style>
+
+        /* =====================================
+           GENERAL PAGE DESIGN
+        ===================================== */
 
         * {
             box-sizing: border-box;
@@ -27,13 +32,10 @@
             margin-bottom: 10px;
         }
 
-        .subtitle {
-            text-align: center;
-            color: #aaa;
-            margin-bottom: 40px;
-        }
 
-        /* FILTER SECTION */
+        /* =====================================
+           FILTER SECTION
+        ===================================== */
 
         .filters {
             max-width: 1200px;
@@ -43,6 +45,7 @@
             border-radius: 12px;
         }
 
+        /* Artist name search bar */
         .search-bar {
             width: 100%;
             padding: 14px;
@@ -54,14 +57,15 @@
             margin-bottom: 15px;
         }
 
+        /* Places filters next to each other */
         .filter-buttons {
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
         }
 
-        .filter-buttons input,
-        .filter-buttons select {
+        /* Normal text inputs */
+        .filter-buttons input:not([type="range"]) {
             flex: 1;
             min-width: 150px;
             padding: 12px;
@@ -76,6 +80,63 @@
             color: #aaa;
         }
 
+
+        /* =====================================
+           RANGE SLIDERS
+           Used for all numerical filters
+        ===================================== */
+
+        /* Box surrounding each pair of sliders */
+        .range-filter {
+            flex: 1;
+            min-width: 200px;
+            background: #333;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        /* Title of each range filter */
+        .range-title {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Holds the two sliders */
+        .range-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Individual slider and its label */
+        .range-control {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* From and To labels */
+        .range-control label {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        /* Actual slider */
+        .range-control input[type="range"] {
+            width: 100%;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #b33;
+        }
+
+
+        /* =====================================
+           RESET BUTTON
+        ===================================== */
+
         .reset-btn {
             padding: 12px 20px;
             background: #b33;
@@ -87,10 +148,13 @@
         }
 
         .reset-btn:hover {
-            background: #d44;
+            background: rgb(152, 11, 11);
         }
 
-        /* ARTIST GRID */
+
+        /* =====================================
+           ARTIST GRID
+        ===================================== */
 
         .grid {
             display: grid;
@@ -100,6 +164,7 @@
             margin: auto;
         }
 
+        /* Individual artist cards */
         .card {
             background: #222;
             border-radius: 12px;
@@ -114,19 +179,24 @@
             background: #333;
         }
 
+        /* Artist pictures */
         .card img {
             width: 100%;
             height: 220px;
             object-fit: cover;
         }
 
+        /* Artist names */
         .card h2 {
             text-align: center;
             padding: 10px;
             font-size: 19px;
         }
 
-        /* NO RESULTS */
+
+        /* =====================================
+           NO RESULTS MESSAGE
+        ===================================== */
 
         .no-results {
             text-align: center;
@@ -136,7 +206,11 @@
             font-size: 18px;
         }
 
-        /* RESPONSIVE */
+
+        /* =====================================
+           RESPONSIVE DESIGN
+           Adjusts the layout for mobile screens
+        ===================================== */
 
         @media (max-width: 600px) {
 
@@ -152,8 +226,8 @@
                 flex-direction: column;
             }
 
-            .filter-buttons input,
-            .filter-buttons select,
+            .filter-buttons input:not([type="range"]),
+            .range-filter,
             .reset-btn {
                 width: 100%;
             }
@@ -164,17 +238,23 @@
 
 </head>
 
+
 <body>
+
+    <!-- =====================================
+         PAGE TITLE
+    ===================================== -->
 
     <h1>GROUPIE TRACKER</h1>
 
 
-
-    <!-- SEARCH AND FILTERS -->
+    <!-- =====================================
+         SEARCH AND FILTERS
+    ===================================== -->
 
     <div class="filters">
 
-        <!-- Search artist by name -->
+        <!-- SEARCH BY ARTIST NAME -->
 
         <input
             type="text"
@@ -183,44 +263,175 @@
             placeholder="Search for an artist..."
         >
 
+
         <div class="filter-buttons">
 
-            <!-- Foundation year -->
 
-            <input
-                type="number"
-                id="creation"
-                placeholder="Year of foundation"
-                min="1900"
-                max="2100"
-            >
+            <!-- =================================
+                 FOUNDATION YEAR RANGE
+            ================================== -->
 
-            <!-- First album -->
+            <div class="range-filter">
 
-            <input
-                type="text"
-                id="album"
-                placeholder="First album (e.g. 1995)"
-            >
+                <label class="range-title">
+                    Foundation year
+                </label>
 
-            <!-- Number of members -->
+                <div class="range-inputs">
 
-            <select id="members">
+                    <!-- Minimum foundation year -->
+                    <div class="range-control">
 
-                <option value="">Number of members</option>
+                        <label>
+                            From:
+                            <span id="minYearValue">1900</span>
+                        </label>
 
-                <option value="1">1 member</option>
-                <option value="2">2 members</option>
-                <option value="3">3 members</option>
-                <option value="4">4 members</option>
-                <option value="5">5 members</option>
-                <option value="6">6 members</option>
-                <option value="7">7 members</option>
-                <option value="8">8 members</option>
+                        <input
+                            type="range"
+                            id="minYear"
+                            min="1900"
+                            max="2026"
+                            value="1900"
+                        >
 
-            </select>
+                    </div>
 
-            <!-- Concert location -->
+
+                    <!-- Maximum foundation year -->
+                    <div class="range-control">
+
+                        <label>
+                            To:
+                            <span id="maxYearValue">2026</span>
+                        </label>
+
+                        <input
+                            type="range"
+                            id="maxYear"
+                            min="1900"
+                            max="2026"
+                            value="2026"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 FIRST ALBUM YEAR RANGE
+            ================================== -->
+
+            <div class="range-filter">
+
+                <label class="range-title">
+                    First album year
+                </label>
+
+                <div class="range-inputs">
+
+                    <!-- Minimum first album year -->
+                    <div class="range-control">
+
+                        <label>
+                            From:
+                            <span id="minAlbumValue">1900</span>
+                        </label>
+
+                        <input
+                            type="range"
+                            id="minAlbum"
+                            min="1900"
+                            max="2026"
+                            value="1900"
+                        >
+
+                    </div>
+
+
+                    <!-- Maximum first album year -->
+                    <div class="range-control">
+
+                        <label>
+                            To:
+                            <span id="maxAlbumValue">2026</span>
+                        </label>
+
+                        <input
+                            type="range"
+                            id="maxAlbum"
+                            min="1900"
+                            max="2026"
+                            value="2026"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 NUMBER OF MEMBERS RANGE
+            ================================== -->
+
+            <div class="range-filter">
+
+                <label class="range-title">
+                    Number of members
+                </label>
+
+                <div class="range-inputs">
+
+                    <!-- Minimum number of members -->
+                    <div class="range-control">
+
+                        <label>
+                            From:
+                            <span id="minMembersValue">1</span>
+                        </label>
+
+                        <input
+                            type="range"
+                            id="minMembers"
+                            min="1"
+                            max="8"
+                            value="1"
+                        >
+
+                    </div>
+
+
+                    <!-- Maximum number of members -->
+                    <div class="range-control">
+
+                        <label>
+                            To:
+                            <span id="maxMembersValue">8</span>
+                        </label>
+
+                        <input
+                            type="range"
+                            id="maxMembers"
+                            min="1"
+                            max="8"
+                            value="8"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 CONCERT LOCATION
+            ================================== -->
 
             <input
                 type="text"
@@ -228,7 +439,10 @@
                 placeholder="Concert city or country"
             >
 
-            <!-- Reset -->
+
+            <!-- =================================
+                 RESET ALL FILTERS
+            ================================== -->
 
             <button
                 class="reset-btn"
@@ -242,14 +456,24 @@
     </div>
 
 
-    <!-- NO RESULTS MESSAGE -->
+    <!-- =====================================
+         NO RESULTS MESSAGE
+
+         Appears when no artists match
+         the selected filters
+    ===================================== -->
 
     <p id="noResults" class="no-results">
         No artists found.
     </p>
 
 
-    <!-- ARTIST GALLERY -->
+    <!-- =====================================
+         ARTIST GALLERY
+
+         Go template fills this section
+         with information from the API
+    ===================================== -->
 
     <div class="grid" id="artistGrid">
 
@@ -266,11 +490,13 @@
             data-locations="{{range $city, $dates := .DatesLocations}}{{$city}} {{end}}"
         >
 
+            <!-- Artist image -->
             <img
                 src="{{.Image}}"
                 alt="{{.Name}}"
             >
 
+            <!-- Artist name -->
             <h2>{{.Name}}</h2>
 
         </a>
@@ -280,17 +506,22 @@
     </div>
 
 
-    <!-- JAVASCRIPT FILTERING -->
+    <!-- =====================================
+         JAVASCRIPT
+         Controls all filters
+    ===================================== -->
 
     <script>
 
+
+        /* =====================================
+           1. GET HTML ELEMENTS
+
+           JavaScript needs to find the HTML
+           elements before it can control them
+        ===================================== */
+
         const search = document.getElementById("search");
-
-        const creation = document.getElementById("creation");
-
-        const album = document.getElementById("album");
-
-        const members = document.getElementById("members");
 
         const locationFilter = document.getElementById("location");
 
@@ -299,71 +530,274 @@
         const noResults = document.getElementById("noResults");
 
 
-        // Filter artists
+        /* =====================================
+           2. REUSABLE RANGE FILTER FUNCTION
+
+           Instead of writing separate code for
+           every pair of sliders, we create one
+           function that works for all of them.
+
+           It:
+           - Gets the two sliders
+           - Updates the displayed numbers
+           - Prevents minimum exceeding maximum
+           - Filters the artists when changed
+        ===================================== */
+
+        function setupRangeFilter(
+            minId,
+            maxId,
+            minLabelId,
+            maxLabelId,
+            defaultMin,
+            defaultMax
+        ) {
+
+            // Find the two sliders in the HTML
+            const minSlider = document.getElementById(minId);
+            const maxSlider = document.getElementById(maxId);
+
+            // Find the labels displaying their values
+            const minLabel = document.getElementById(minLabelId);
+            const maxLabel = document.getElementById(maxLabelId);
+
+
+            // Updates the values whenever a slider moves
+            function updateRange() {
+
+                // Minimum cannot be greater than maximum
+                if (Number(minSlider.value) > Number(maxSlider.value)) {
+                    minSlider.value = maxSlider.value;
+                }
+
+                // Maximum cannot be smaller than minimum
+                if (Number(maxSlider.value) < Number(minSlider.value)) {
+                    maxSlider.value = minSlider.value;
+                }
+
+                // Display the selected values
+                minLabel.textContent = minSlider.value;
+                maxLabel.textContent = maxSlider.value;
+
+                // Update the artist results
+                filterArtists();
+
+            }
+
+
+            // Listen for movement of the minimum slider
+            minSlider.addEventListener("input", updateRange);
+
+            // Listen for movement of the maximum slider
+            maxSlider.addEventListener("input", updateRange);
+
+
+            // Return the selected values and reset function
+            return {
+
+                // Get the current minimum value
+                getMin: () => Number(minSlider.value),
+
+                // Get the current maximum value
+                getMax: () => Number(maxSlider.value),
+
+                // Reset both sliders to their original values
+                reset: () => {
+
+                    minSlider.value = defaultMin;
+                    maxSlider.value = defaultMax;
+
+                    minLabel.textContent = defaultMin;
+                    maxLabel.textContent = defaultMax;
+
+                }
+
+            };
+
+        }
+
+
+        /* =====================================
+           3. CREATE THE THREE RANGE FILTERS
+
+           We use the same function for all three.
+           Only their IDs and values change.
+        ===================================== */
+
+
+        // FOUNDATION YEAR: 1900 to 2026
+        const yearRange = setupRangeFilter(
+            "minYear",
+            "maxYear",
+            "minYearValue",
+            "maxYearValue",
+            1900,
+            2026
+        );
+
+
+        // FIRST ALBUM YEAR: 1900 to 2026
+        const albumRange = setupRangeFilter(
+            "minAlbum",
+            "maxAlbum",
+            "minAlbumValue",
+            "maxAlbumValue",
+            1900,
+            2026
+        );
+
+
+        // NUMBER OF MEMBERS: 1 to 8
+        const memberRange = setupRangeFilter(
+            "minMembers",
+            "maxMembers",
+            "minMembersValue",
+            "maxMembersValue",
+            1,
+            8
+        );
+
+
+        /* =====================================
+           4. EXTRACT YEAR FROM FIRST ALBUM DATE
+
+           The API may provide a full date instead
+           of just a year.
+
+           Example:
+           "01-01-1995" becomes 1995.
+           "1995" also becomes 1995.
+
+           This prevents problems when comparing
+           album dates with the year sliders.
+        ===================================== */
+
+        function extractYear(date) {
+
+            // Convert the date to text and find a
+            // four-digit year beginning with 19, 20 or 21
+            const match = String(date).match(/\b(?:19|20|21)\d{2}\b/);
+
+            // Return the year as a number
+            // If no year is found, return NaN
+            return match ? Number(match[0]) : NaN;
+
+        }
+
+
+        /* =====================================
+           5. FILTER ARTISTS
+
+           Checks whether each artist matches
+           ALL selected filters.
+        ===================================== */
 
         function filterArtists() {
 
+            // Get the text entered by the user
             const searchValue = search.value.toLowerCase().trim();
-
-            const creationValue = creation.value.trim();
-
-            const albumValue = album.value.toLowerCase().trim();
-
-            const membersValue = members.value;
 
             const locationValue = locationFilter.value.toLowerCase().trim();
 
+
+            // Get the selected foundation year range
+            const minYear = yearRange.getMin();
+            const maxYear = yearRange.getMax();
+
+
+            // Get the selected first album year range
+            const minAlbum = albumRange.getMin();
+            const maxAlbum = albumRange.getMax();
+
+
+            // Get the selected number of members range
+            const minMembers = memberRange.getMin();
+            const maxMembers = memberRange.getMax();
+
+
+            // Count how many artists are visible
             let visibleCount = 0;
 
 
+            // Check every artist card
             cards.forEach(card => {
+
+
+                /* =================================
+                   GET INFORMATION FROM EACH CARD
+
+                   dataset lets JavaScript access
+                   the data stored in HTML attributes.
+                ================================= */
 
                 const name = card.dataset.name.toLowerCase();
 
-                const artistCreation = card.dataset.creation;
+                const artistCreation = Number(card.dataset.creation);
 
-                const artistAlbum = card.dataset.album.toLowerCase();
+                // Extract the year from the first album date
+                const artistAlbum = extractYear(card.dataset.album);
 
-                const artistMembers = card.dataset.members;
+                const artistMembers = Number(card.dataset.members);
 
                 const artistLocations = card.dataset.locations.toLowerCase();
 
 
-                // Search by artist name
+                /* =================================
+                   CHECK EACH FILTER
+                ================================= */
+
+
+                // ARTIST NAME
+                // Checks if the artist name contains
+                // the text entered in the search bar
 
                 const matchesName =
                     name.includes(searchValue);
 
 
-                // Search by foundation year
+                // FOUNDATION YEAR
+                // Checks if the artist was founded
+                // between the selected minimum and maximum
 
                 const matchesCreation =
-                    !creationValue ||
-                    artistCreation === creationValue;
+                    artistCreation >= minYear &&
+                    artistCreation <= maxYear;
 
 
-                // Search by first album
+                // FIRST ALBUM YEAR
+                // Checks if the first album was released
+                // between the selected minimum and maximum
 
                 const matchesAlbum =
-                    !albumValue ||
-                    artistAlbum.includes(albumValue);
+                    artistAlbum >= minAlbum &&
+                    artistAlbum <= maxAlbum;
 
 
-                // Search by number of members
+                // NUMBER OF MEMBERS
+                // Checks if the artist has a number
+                // of members inside the selected range
 
                 const matchesMembers =
-                    !membersValue ||
-                    artistMembers === membersValue;
+                    artistMembers >= minMembers &&
+                    artistMembers <= maxMembers;
 
 
-                // Search by concert location
+                // CONCERT LOCATION
+                // Checks if the artist has performed
+                // in the searched city or country
 
                 const matchesLocation =
-                    !locationValue ||
                     artistLocations.includes(locationValue);
 
 
-                // All filters must match
+                /* =================================
+                   COMBINE ALL FILTERS
+
+                   && means AND.
+
+                   The artist must match every filter
+                   to remain visible.
+                ================================= */
 
                 const matches =
                     matchesName &&
@@ -373,14 +807,21 @@
                     matchesLocation;
 
 
+                /* =================================
+                   SHOW OR HIDE ARTIST CARD
+                ================================= */
+
                 if (matches) {
 
+                    // Show the artist
                     card.style.display = "";
 
+                    // Increase the visible artist count
                     visibleCount++;
 
                 } else {
 
+                    // Hide the artist
                     card.style.display = "none";
 
                 }
@@ -388,7 +829,12 @@
             });
 
 
-            // Display message if no artists match
+            /* =================================
+               NO RESULTS MESSAGE
+
+               If no artists are visible,
+               display the message.
+            ================================= */
 
             noResults.style.display =
                 visibleCount === 0 ? "block" : "none";
@@ -396,36 +842,67 @@
         }
 
 
-        // Listen for changes
+        /* =====================================
+           6. EVENT LISTENERS
 
+           These detect when the user changes
+           the text search filters.
+
+           The sliders already have their own
+           event listeners inside setupRangeFilter().
+        ===================================== */
+
+
+        // Search when artist name changes
         search.addEventListener("input", filterArtists);
 
-        creation.addEventListener("input", filterArtists);
 
-        album.addEventListener("input", filterArtists);
-
-        members.addEventListener("change", filterArtists);
-
+        // Search when concert location changes
         locationFilter.addEventListener("input", filterArtists);
 
 
-        // Reset all filters
+        /* =====================================
+           7. RESET ALL FILTERS
+
+           Restores all filters to their
+           original values.
+        ===================================== */
 
         function resetFilters() {
 
+            // Clear text inputs
             search.value = "";
-
-            creation.value = "";
-
-            album.value = "";
-
-            members.value = "";
 
             locationFilter.value = "";
 
+
+            // Reset foundation year sliders
+            yearRange.reset();
+
+
+            // Reset first album year sliders
+            albumRange.reset();
+
+
+            // Reset number of members sliders
+            memberRange.reset();
+
+
+            // Update the artist results
             filterArtists();
 
         }
+
+
+        /* =====================================
+           8. INITIAL FILTERING
+
+           Run once when the page loads.
+           This displays all artists initially.
+        ===================================== */
+
+        filterArtists();
+
 
     </script>
 
